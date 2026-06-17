@@ -20,6 +20,8 @@ import streamlit.components.v1 as components
 import google.generativeai as genai
 from deep_translator import GoogleTranslator
 
+from camera_source import load_camera_text, DEFAULT_STREAM_DIR
+
 # ============================================================
 # API 키 설정 (코드에 하드코딩하지 않음)
 #   1순위: .streamlit/secrets.toml 의 GEMINI_API_KEY
@@ -140,6 +142,9 @@ for key in [
             else ("" if key in ["summary_text", "character_map"] else (None if key != "pages" else []))
         )
 
+# 카메라/업로드/직접입력이 공유하는 본문 텍스트 (text_area 위젯 키)
+st.session_state.setdefault("reader_input", "")
+
 st.title("📖 AI 맞춤형 독서 도우미 Pro")
 
 # 1. 설정 영역
@@ -152,9 +157,21 @@ with st.expander("🛠️ 시스템 설정 및 텍스트 입력", expanded=True)
     with col_cfg2:
         lang_mode = st.radio("🌐 언어 모드", ["한국어 🇰🇷", "English 🇺🇸"], index=0, horizontal=True)
 
+    # 📷 카메라(OCR) 연동: camera 서브모듈의 stream/ 에서 최신 OCR 텍스트를 불러온다.
+    cam_dir = st.text_input("📷 카메라 stream 경로", value=DEFAULT_STREAM_DIR)
+    if st.button("📷 카메라 최신 스캔 불러오기"):
+        camera_text = load_camera_text(cam_dir)
+        if camera_text:
+            st.session_state["reader_input"] = camera_text
+            st.success(f"카메라에서 {camera_text.count(chr(10) * 2) + 1}개 페이지를 불러왔습니다.")
+        else:
+            st.warning("카메라 출력이 없습니다. 먼저 camera로 책을 촬영하세요.")
+
     uploaded_file = st.file_uploader("텍스트 파일(.txt)", type=["txt"])
-    input_text = uploaded_file.getvalue().decode("utf-8") if uploaded_file else ""
-    text_area_input = st.text_area("텍스트 직접 입력:", value=input_text, height=100)
+    if uploaded_file:
+        st.session_state["reader_input"] = uploaded_file.getvalue().decode("utf-8")
+
+    text_area_input = st.text_area("텍스트 직접 입력:", key="reader_input", height=100)
 
 if st.button("🚀 AI 분석 및 페이지 나누기", use_container_width=True):
     if text_area_input.strip():
