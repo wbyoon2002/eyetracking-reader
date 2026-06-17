@@ -4,7 +4,8 @@
 Gemini API로 텍스트를 요약·인물관계도 분석하고, 한/영 번역과 사전 검색을 제공합니다.
 
 원래 Google Colab(`EYEtracking_test.ipynb`) 전용으로 작성됐던 스크립트를,
-**로컬 Windows PC에서 바로 실행**할 수 있도록 재구성했습니다.
+**로컬 PC(Windows / macOS / Linux)에서 바로 실행**할 수 있도록 재구성했습니다.
+아이트래킹·제스처 인식은 브라우저(MediaPipe JS)에서 동작하므로 OS에 의존하지 않습니다.
 
 ## Colab 원본과 달라진 점
 
@@ -29,10 +30,14 @@ pip install -r requirements.txt
 본인 키로 바꾸려면 해당 파일을 열어 수정하세요. (키 발급: https://aistudio.google.com/app/apikey)
 
 ### 3. 실행
-```powershell
+공통:
+```bash
 streamlit run app.py
 ```
-또는 `run.bat` 더블클릭. 브라우저가 자동으로 `http://localhost:8501` 을 엽니다.
+- **Windows**: `run.bat` 더블클릭
+- **macOS / Linux**: `chmod +x run.sh` (최초 1회) 후 `./run.sh`
+
+브라우저가 자동으로 `http://localhost:8501` 을 엽니다.
 
 ## 사용법
 
@@ -53,6 +58,7 @@ eyetracking-reader/
 ├─ app.py                       # 메인 Streamlit 앱
 ├─ requirements.txt             # 의존성
 ├─ run.bat                      # Windows 실행 스크립트
+├─ run.sh                       # macOS / Linux 실행 스크립트
 ├─ README.md
 ├─ .gitignore                   # secrets.toml 등 제외
 └─ .streamlit/
